@@ -21,6 +21,19 @@ public class Main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             menu menu = new menu();
+            CardTable Table = new CardTable();
+            menu.setGameSelectionListener(event -> {
+                String selectedGame = event.getActionCommand();
+                Table.copyWindowState(menu);
+                menu.undisplay();
+                Table.setGame(selectedGame);
+                Table.display();
+            });
+            Table.setBackListener(event -> {
+                menu.copyWindowState(Table);
+                Table.undisplay();
+                menu.display();
+            });
             menu.display();
         });
     }
