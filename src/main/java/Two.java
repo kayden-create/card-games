@@ -10,35 +10,18 @@ public class Two implements Cards {
     CardSuit Suit;
 
     public Two(CardSuit Suit) {
-        // Initialize the pawn image
+        icon = new ImageIcon();
         if(Suit == CardSuit.Heart){
             if(Util.osIsWindows()) {
-                icon = new ImageIcon("");
+                icon = new ImageIcon("card-games\\img\\Two_Hearts.png");
             } else {
-                icon = new ImageIcon("");
-            }
-        } else if(Suit == CardSuit.Diamond){
-            if(Util.osIsWindows()) {
-                icon = new ImageIcon("");
-            } else {
-                icon = new ImageIcon("");
-            }
-        }else if(Suit == CardSuit.Spade){
-            if(Util.osIsWindows()) {
-                icon = new ImageIcon("");
-            } else {
-                icon = new ImageIcon("");
-            }
-        }else if(Suit == CardSuit.Club){
-            if(Util.osIsWindows()) {
-                icon = new ImageIcon("");
-            } else {
-                icon = new ImageIcon("");
+                icon = new ImageIcon("card-games/img/Two_Hearts.png");
             }
         }
-
-        image = icon.getImage();
-        icon = new ImageIcon(image.getScaledInstance(50, 50, java.awt.Image.SCALE_SMOOTH));
+        if(icon.getImage() != null && icon.getImage().getWidth(null) > 0) {
+            image = icon.getImage();
+            icon = new ImageIcon(image.getScaledInstance(75, 100, java.awt.Image.SCALE_SMOOTH));
+        }
         label = new JLabel(icon);
         this.Suit = Suit;
     }
@@ -59,7 +42,7 @@ public class Two implements Cards {
 
     @Override
     public CardNumber getNumber(){
-        return CardNumber.Ace;
+        return CardNumber.Two;
     }
 
     @Override

@@ -27,7 +27,25 @@ public class Main {
                 Table.copyWindowState(menu);
                 menu.undisplay();
                 Table.setGame(selectedGame);
+                Hand hand = new Hand();
+               // hand.addCard(new Ace(CardSuit.Diamond));
+                //hand.addCard(new Ace(CardSuit.Heart));
+                //hand.addCard(new Ace(CardSuit.Spade));
+                //hand.addCard(new Ace(CardSuit.Club));
+                //hand.addCard(new Two(CardSuit.Heart));
+                //hand.addCard(new Three(CardSuit.Heart));
+                hand.addCard(new Four(CardSuit.Heart));
+                hand.addCard(new Five(CardSuit.Heart));
+                hand.addCard(new Six(CardSuit.Heart));
+                hand.addCard(new Seven(CardSuit.Heart));
+                hand.addCard(new Eight(CardSuit.Heart));
+                hand.addCard(new Nine(CardSuit.Heart));
+                hand.addCard(new Ten(CardSuit.Heart));
+        
+
+                Table.setHand(hand);
                 Table.display();
+
             });
             Table.setBackListener(event -> {
                 menu.copyWindowState(Table);

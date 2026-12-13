@@ -5,6 +5,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.RenderingHints;
+import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
@@ -23,6 +24,9 @@ public class CardTable extends JFrame {
     private static final Color COLOR = new Color(31, 69, 65);
     private static final Color TEXT_COLOR = new Color(245, 239, 220);
     private ActionListener backListener;
+    private final JPanel feltTable;
+    private final JPanel handPanel;
+    private Hand hand;
     
     public CardTable(){
         super("The Card Club");
@@ -56,14 +60,44 @@ public class CardTable extends JFrame {
         topBar.add(backButton, BorderLayout.WEST);
         Table.add(topBar, BorderLayout.NORTH);
 
-        JPanel FeltTable = new JPanel();
-        FeltTable.setBackground(Felt);
-        Table.add(FeltTable, BorderLayout.CENTER);
-        FeltTable.setBorder(BorderFactory.createLineBorder(Rim, 15));
+        feltTable = new JPanel(new BorderLayout());
+        feltTable.setBackground(Felt);
+        Table.add(feltTable, BorderLayout.CENTER);
+        feltTable.setBorder(BorderFactory.createLineBorder(Rim, 15));
+
+        handPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 8));
+        handPanel.setOpaque(false);
+        feltTable.add(handPanel, BorderLayout.SOUTH);
+        hand = new Hand();
     }
 
     public void setGame(String gameName) {
         setTitle(gameName + " - The Card Club");
+    }
+
+    public void setHand(Hand hand) {
+        this.hand = hand != null ? hand : new Hand();
+        displayHand();
+    }
+
+    public void addCardToHand(Cards card) {
+        if (card != null) {
+            hand.addCard(card);
+            displayHand();
+        }
+    }
+
+    public Hand getHand() {
+        return hand;
+    }
+
+    public void displayHand() {
+        handPanel.removeAll();
+        for (Cards card : hand.getCards()) {
+            handPanel.add(card.drawCard());
+        }
+        handPanel.revalidate();
+        handPanel.repaint();
     }
 
     public void copyWindowState(JFrame previousWindow) {
@@ -100,5 +134,6 @@ public class CardTable extends JFrame {
             g2.dispose();
         }
     }
+
 }
 

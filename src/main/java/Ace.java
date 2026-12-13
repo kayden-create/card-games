@@ -13,32 +13,32 @@ public class Ace implements Cards {
         // Initialize the pawn image
         if(Suit == CardSuit.Heart){
             if(Util.osIsWindows()) {
-                icon = new ImageIcon("img\\Ace_Hearts.png");
+                icon = new ImageIcon("card-games\\img\\Ace_Hearts.png");
             } else {
-                icon = new ImageIcon("img/Ace_Hearts.png");
+                icon = new ImageIcon("card-games/img/Ace_Hearts.png");
             }
         } else if(Suit == CardSuit.Diamond){
             if(Util.osIsWindows()) {
-                icon = new ImageIcon("img\\Ace_Diamonds.png");
+                icon = new ImageIcon("card-games\\img\\Ace_Diamonds.png");
             } else {
-                icon = new ImageIcon("img/Ace_Diamonds.png");
+                icon = new ImageIcon("card-games/img/Ace_Diamonds.png");
             }
         }else if(Suit == CardSuit.Spade){
             if(Util.osIsWindows()) {
-                icon = new ImageIcon("");
+                icon = new ImageIcon("card-games\\img\\Ace_Spades.png");
             } else {
-                icon = new ImageIcon("");
+                icon = new ImageIcon("card-games/img/Ace_Spades.png");
             }
         }else if(Suit == CardSuit.Club){
             if(Util.osIsWindows()) {
-                icon = new ImageIcon("");
+                icon = new ImageIcon("card-games\\img\\Ace_Clubs.png");
             } else {
-                icon = new ImageIcon("");
+                icon = new ImageIcon("card-games/img/Ace_Clubs.png");
             }
         }
 
         image = icon.getImage();
-        icon = new ImageIcon(image.getScaledInstance(50, 50, java.awt.Image.SCALE_SMOOTH));
+        icon = new ImageIcon(image.getScaledInstance(75, 100, java.awt.Image.SCALE_SMOOTH));
         label = new JLabel(icon);
         this.Suit = Suit;
     }
