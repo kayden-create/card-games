@@ -16,6 +16,24 @@ public class Nine implements Cards {
             } else {
                 icon = new ImageIcon("card-games/img/Nine_Hearts.png");
             }
+        } else if(Suit == CardSuit.Diamond){
+            if(Util.osIsWindows()) {
+                icon = new ImageIcon("card-games\\img\\Nine_Diamonds.png");
+            } else {
+                icon = new ImageIcon("card-games/img/Nine_Diamonds.png");
+            }
+        }else if(Suit == CardSuit.Spade){
+            if(Util.osIsWindows()) {
+                icon = new ImageIcon("card-games\\img\\Nine_Spades.png");
+            } else {
+                icon = new ImageIcon("card-games/img/Nine_Spades.png");
+            }
+        }else if(Suit == CardSuit.Club){
+            if(Util.osIsWindows()) {
+                icon = new ImageIcon("card-games\\img\\Nine_Clubs.png");
+            } else {
+                icon = new ImageIcon("card-games/img/Nine_Clubs.png");
+            }
         }
         if(icon.getImage() != null && icon.getImage().getWidth(null) > 0) {
             image = icon.getImage();

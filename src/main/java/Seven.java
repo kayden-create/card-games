@@ -16,6 +16,24 @@ public class Seven implements Cards {
             } else {
                 icon = new ImageIcon("card-games/img/Seven_Hearts.png");
             }
+        } else if(Suit == CardSuit.Diamond){
+            if(Util.osIsWindows()) {
+                icon = new ImageIcon("card-games\\img\\Seven_Diamonds.png");
+            } else {
+                icon = new ImageIcon("card-games/img/Seven_Diamonds.png");
+            }
+        }else if(Suit == CardSuit.Spade){
+            if(Util.osIsWindows()) {
+                icon = new ImageIcon("card-games\\img\\Seven_Spades.png");
+            } else {
+                icon = new ImageIcon("card-games/img/Seven_Spades.png");
+            }
+        }else if(Suit == CardSuit.Club){
+            if(Util.osIsWindows()) {
+                icon = new ImageIcon("card-games\\img\\Seven_Clubs.png");
+            } else {
+                icon = new ImageIcon("card-games/img/Seven_Clubs.png");
+            }
         }
         if(icon.getImage() != null && icon.getImage().getWidth(null) > 0) {
             image = icon.getImage();

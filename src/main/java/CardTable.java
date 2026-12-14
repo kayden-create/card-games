@@ -6,6 +6,7 @@ import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.FlowLayout;
+import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
@@ -18,6 +19,14 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
+import javax.swing.ImageIcon;
+import javax.swing.Icon;
+import java.awt.Image;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import javax.swing.Timer;
 public class CardTable extends JFrame {
     private static final Color Felt = new Color(26, 94, 48);
     private static final Color Rim = new Color(92, 56, 36);
@@ -27,6 +36,8 @@ public class CardTable extends JFrame {
     private final JPanel feltTable;
     private final JPanel handPanel;
     private Hand hand;
+    private final Map<Cards, Image> originalCardImages = new IdentityHashMap<>();
+    private final Timer resizeTimer;
     
     public CardTable(){
         super("The Card Club");
@@ -69,6 +80,20 @@ public class CardTable extends JFrame {
         handPanel.setOpaque(false);
         feltTable.add(handPanel, BorderLayout.SOUTH);
         hand = new Hand();
+        resizeTimer = new Timer(40, event -> scaleCardsToHand());
+        resizeTimer.setRepeats(false);
+        handPanel.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent event) {
+                scheduleCardScale();
+            }
+        });
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent event) {
+                scheduleCardScale();
+            }
+        });
     }
 
     public void setGame(String gameName) {
@@ -94,7 +119,63 @@ public class CardTable extends JFrame {
     public void displayHand() {
         handPanel.removeAll();
         for (Cards card : hand.getCards()) {
-            handPanel.add(card.drawCard());
+            JLabel label = card.drawCard();
+            Icon icon = label.getIcon();
+            if (icon instanceof ImageIcon) {
+                originalCardImages.putIfAbsent(card, ((ImageIcon) icon).getImage());
+            }
+            handPanel.add(label);
+        }
+        handPanel.revalidate();
+        handPanel.repaint();
+        scheduleCardScale();
+    }
+
+    private void scheduleCardScale() {
+        resizeTimer.restart();
+    }
+
+    private void scaleCardsToHand() {
+        java.util.List<Cards> cards = hand.getCards();
+        if (cards.isEmpty()) {
+            return;
+        }
+
+        double backdropScale = Math.min(
+                getWidth() / 900.0,
+                getHeight() / 620.0);
+        backdropScale = Math.max(0.75, backdropScale);
+
+        int cardWidth = (int) Math.round(75 * backdropScale);
+        int cardHeight = (int) Math.round(cardWidth * 4.0 / 3.0);
+
+        int availableWidth = handPanel.getWidth();
+        if (availableWidth > 0) {
+            int widthForCards = (availableWidth - 12 * (cards.size() + 1)) / cards.size();
+            if (widthForCards > 0) {
+                cardWidth = Math.min(cardWidth, widthForCards);
+                cardHeight = (int) Math.round(cardWidth * 4.0 / 3.0);
+            }
+        }
+
+        cardWidth = Math.max(36, cardWidth);
+        cardHeight = (int) Math.round(cardWidth * 4.0 / 3.0);
+
+        for (Cards card : cards) {
+            JLabel label = card.drawCard();
+            Image original = originalCardImages.get(card);
+            if (original != null) {
+                Icon icon = label.getIcon();
+                if (!(icon instanceof ImageIcon)
+                        || ((ImageIcon) icon).getIconWidth() != cardWidth
+                        || ((ImageIcon) icon).getIconHeight() != cardHeight) {
+                    label.setIcon(new ImageIcon(original.getScaledInstance(
+                            cardWidth, cardHeight, Image.SCALE_SMOOTH)));
+                }
+            }
+            label.setPreferredSize(new Dimension(cardWidth, cardHeight));
+            label.setMinimumSize(new Dimension(cardWidth, cardHeight));
+            label.setMaximumSize(new Dimension(cardWidth, cardHeight));
         }
         handPanel.revalidate();
         handPanel.repaint();
