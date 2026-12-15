@@ -22,21 +22,42 @@ public class Main {
         SwingUtilities.invokeLater(() -> {
             menu menu = new menu();
             CardTable Table = new CardTable();
+            Deck deck = new Deck();
+            Cards[] cards = new Cards[104];
             menu.setGameSelectionListener(event -> {
-                String selectedGame = event.getActionCommand();
+                deck.setGameName(event.getActionCommand());
+                String selectedGame = deck.getGameName();
+                try {
+                    deck.setCards(selectedGame, cards);
+                    Hand hand = new Hand();
+                    deck.dealCards(cards, hand, getStartingHandSize(selectedGame));
+                    Table.setHand(hand);
+                } catch (RuntimeException exception) {
+                    JOptionPane.showMessageDialog(
+                            menu,
+                            exception.getMessage(),
+                            "Unable to deal cards",
+                            JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
                 Table.copyWindowState(menu);
                 menu.undisplay();
                 Table.setGame(selectedGame);
-                Hand hand = new Hand();
-                hand.addCard(new Seven(CardSuit.Heart));
-                hand.addCard(new Eight(CardSuit.Heart));
-                hand.addCard(new Nine(CardSuit.Heart));
-                hand.addCard(new Ten(CardSuit.Heart));
-        
-
-                Table.setHand(hand);
                 Table.display();
 
+            });
+            Table.setDrawListener(event -> {
+                try {
+                    deck.drawCard(cards, Table.getHand(), true);
+                    Table.displayHand();
+                } catch (RuntimeException exception) {
+                    JOptionPane.showMessageDialog(
+                            Table,
+                            exception.getMessage(),
+                            "Unable to draw card",
+                            JOptionPane.ERROR_MESSAGE);
+                }
             });
             Table.setBackListener(event -> {
                 menu.copyWindowState(Table);
@@ -45,6 +66,16 @@ public class Main {
             });
             menu.display();
         });
+    }
+
+    private static int getStartingHandSize(String gameName) {
+        if ("Blackjack".equals(gameName)) {
+            return 2;
+        }
+        if ("Pepper".equals(gameName)) {
+            return 6;
+        }
+        return 5;
     }
 
 }

@@ -3,21 +3,17 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.FlowLayout;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.ImageIcon;
 import javax.swing.Icon;
@@ -30,13 +26,19 @@ import javax.swing.Timer;
 public class CardTable extends JFrame {
     private static final Color Felt = new Color(26, 94, 48);
     private static final Color Rim = new Color(92, 56, 36);
+    private static final Color Gold = new Color(212 ,175, 55);
     private static final Color COLOR = new Color(31, 69, 65);
     private static final Color TEXT_COLOR = new Color(245, 239, 220);
     private ActionListener backListener;
     private final JPanel feltTable;
     private final JPanel handPanel;
     private Hand hand;
+    private final JButton drawButton;
+    private ActionListener drawListener;
     private final Map<Cards, Image> originalCardImages = new IdentityHashMap<>();
+    private final Map<Cards, ImageIcon> scaledCardIcons = new IdentityHashMap<>();
+    private int scaledCardWidth;
+    private int scaledCardHeight;
     private final Timer resizeTimer;
     
     public CardTable(){
@@ -69,12 +71,16 @@ public class CardTable extends JFrame {
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setOpaque(false);
         topBar.add(backButton, BorderLayout.WEST);
+        drawButton = createDrawButton();
+        topBar.add(drawButton, BorderLayout.EAST);
         Table.add(topBar, BorderLayout.NORTH);
 
         feltTable = new JPanel(new BorderLayout());
         feltTable.setBackground(Felt);
         Table.add(feltTable, BorderLayout.CENTER);
-        feltTable.setBorder(BorderFactory.createLineBorder(Rim, 15));
+        feltTable.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Gold, 3),
+                BorderFactory.createLineBorder(Rim, 15)));
 
         handPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 8));
         handPanel.setOpaque(false);
@@ -98,6 +104,42 @@ public class CardTable extends JFrame {
 
     public void setGame(String gameName) {
         setTitle(gameName + " - The Card Club");
+        setDrawEnabled(supportsDrawCard(gameName));
+    }
+
+    public void setDrawEnabled(boolean enabled) {
+        drawButton.setVisible(enabled);
+    }
+
+    public void setDrawListener(ActionListener listener) {
+        drawListener = listener;
+    }
+
+    public static boolean supportsDrawCard(String gameName) {
+        return "Blackjack".equals(gameName)
+                || "Garbage".equals(gameName)
+                || "Golf".equals(gameName)
+                || "Peanuts".equals(gameName)
+                || "Solitare".equals(gameName)
+                || "Solitaire".equals(gameName);
+    }
+
+    private JButton createDrawButton() {
+        JButton button = new JButton("Draw Card");
+        button.setForeground(TEXT_COLOR);
+        button.setBackground(COLOR);
+        button.setFont(new Font("SansSerif", Font.BOLD, 13));
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(112, 145, 118), 1),
+                new EmptyBorder(8, 14, 8, 14)));
+        button.addActionListener(event -> {
+            if (drawListener != null) {
+                drawListener.actionPerformed(new ActionEvent(
+                        button, ActionEvent.ACTION_PERFORMED, "Draw Card"));
+            }
+        });
+        return button;
     }
 
     public void setHand(Hand hand) {
@@ -161,22 +203,27 @@ public class CardTable extends JFrame {
         cardWidth = Math.max(36, cardWidth);
         cardHeight = (int) Math.round(cardWidth * 4.0 / 3.0);
 
+        if (scaledCardWidth != cardWidth || scaledCardHeight != cardHeight) {
+            scaledCardIcons.clear();
+        }
         for (Cards card : cards) {
             JLabel label = card.drawCard();
             Image original = originalCardImages.get(card);
             if (original != null) {
-                Icon icon = label.getIcon();
-                if (!(icon instanceof ImageIcon)
-                        || ((ImageIcon) icon).getIconWidth() != cardWidth
-                        || ((ImageIcon) icon).getIconHeight() != cardHeight) {
-                    label.setIcon(new ImageIcon(original.getScaledInstance(
-                            cardWidth, cardHeight, Image.SCALE_SMOOTH)));
+                ImageIcon scaledIcon = scaledCardIcons.get(card);
+                if (scaledIcon == null) {
+                    scaledIcon = new ImageIcon(original.getScaledInstance(
+                            cardWidth, cardHeight, Image.SCALE_SMOOTH));
+                    scaledCardIcons.put(card, scaledIcon);
                 }
+                label.setIcon(scaledIcon);
             }
             label.setPreferredSize(new Dimension(cardWidth, cardHeight));
             label.setMinimumSize(new Dimension(cardWidth, cardHeight));
             label.setMaximumSize(new Dimension(cardWidth, cardHeight));
         }
+        scaledCardWidth = cardWidth;
+        scaledCardHeight = cardHeight;
         handPanel.revalidate();
         handPanel.repaint();
     }
